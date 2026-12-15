@@ -57,7 +57,6 @@ public sealed class ModEntry : Mod
 
     internal static readonly ModNameAPI modNameAPI = new();
     internal static readonly PerScreen<Draw_CursorHUD> drawCursorHUD = new(() => new(Context.ScreenId));
-    internal static int dataLocationReadyTick = -1;
 
     public override void Entry(IModHelper helper)
     {
@@ -105,8 +104,6 @@ public sealed class ModEntry : Mod
         fruitTreeTraceCtx = AddTraceCtx<FruitTreeData>("Data/FruitTrees");
         buildingsTraceCtx = AddTraceCtx<BuildingData>("Data/Buildings");
         locationsTraceCtx = AddTraceCtx<LocationData>("Data/Locations");
-
-        AddLocationEventTraceCtx("Farm");
 
         help.ConsoleCommands.Add("mnt-print", "Print currently traced mod names", ConsoleDebugPrint);
         help.ConsoleCommands.Add("mnt-perf", "Test performance on tracing of events", ConsoleTestPerf);
@@ -273,14 +270,6 @@ public sealed class ModEntry : Mod
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
         ModNameInfo.MaybeUpdateMenuColor();
-        if (Game1.ticks == dataLocationReadyTick + 1)
-        {
-            foreach (string locationId in Game1.locationData.Keys)
-            {
-                if (!locationId.StartsWith("Farm_"))
-                    AddLocationEventTraceCtx(locationId);
-            }
-        }
         drawCursorHUD.Value.OnUpdateTicked(e);
     }
 
@@ -304,6 +293,10 @@ public sealed class ModEntry : Mod
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
+        if (e.NameWithoutLocale.IsDirectlyUnderPath("Data/Events"))
+        {
+            AddLocationEventTraceCtx(e.NameWithoutLocale);
+        }
         if (e.NameWithoutLocale.IsEquivalentTo(Asset_ModNames))
         {
             string stringsAsset = Path.Combine("i18n", e.Name.LanguageCode.ToString() ?? "default", "mod-names.json");
@@ -336,10 +329,6 @@ public sealed class ModEntry : Mod
         if (traceCtx.TryGetValue(e.NameWithoutLocale, out ITraceContext? ctx))
         {
             ctx.AssetDoneEdit(e.NameWithoutLocale);
-        }
-        if (e.NameWithoutLocale.IsEquivalentTo("Data/Locations"))
-        {
-            dataLocationReadyTick = Game1.ticks;
         }
     }
 
@@ -389,9 +378,8 @@ public sealed class ModEntry : Mod
         return ctx;
     }
 
-    private static void AddLocationEventTraceCtx(string locationId)
+    private static void AddLocationEventTraceCtx(IAssetName assetName)
     {
-        IAssetName assetName = help.GameContent.ParseAssetName($"Data/Events/{locationId}");
         if (traceCtx.ContainsKey(assetName))
             return;
         TraceContext<string> ctx = new(

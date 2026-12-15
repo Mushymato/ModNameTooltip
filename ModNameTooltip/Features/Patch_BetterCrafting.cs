@@ -31,6 +31,9 @@ public static class Patch_BetterCrafting
                         typeof(Patch_BetterCrafting),
                         nameof(BetterCraftingPage_GetRecipeTooltip_Postfix)
                     )
+                    {
+                        before = ["Tikamin557.TsCore"],
+                    }
                 );
             }
             catch (Exception ex)
