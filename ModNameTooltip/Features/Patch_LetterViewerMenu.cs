@@ -155,11 +155,6 @@ public static class Patch_LetterViewerMenu
                     ),
                 ]);
 
-            for (int i = -10; i < 10; ++i)
-            {
-                Console.WriteLine(matcher.InstructionAt(i));
-            }
-
             return matcher.Instructions();
         }
         catch (Exception ex)
