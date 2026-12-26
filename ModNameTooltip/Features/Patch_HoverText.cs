@@ -49,13 +49,11 @@ public static class Patch_HoverText
             typeof(int),
         ]
     );
-    private static readonly HarmonyMethod drawHoverTextTranspiler = new(
-        typeof(Patch_HoverText),
-        nameof(IClickableMenu_drawHoverText_Transpiler)
-    )
-    {
-        before = ["DaLion.Enchantments"],
-    };
+    private static HarmonyMethod DrawHoverTextTranspiler =>
+        new(typeof(Patch_HoverText), nameof(IClickableMenu_drawHoverText_Transpiler))
+        {
+            before = ["DaLion.Enchantments"],
+        };
 
     public static void Toggle()
     {
@@ -63,11 +61,11 @@ public static class Patch_HoverText
         {
             try
             {
-                ModEntry.harmony.Patch(original: drawHoverTextMethod, transpiler: drawHoverTextTranspiler);
+                ModEntry.harmony.Patch(original: drawHoverTextMethod, transpiler: DrawHoverTextTranspiler);
             }
             catch (Exception ex)
             {
-                ModEntry.Log($"Failed to Patch_HoverText.Toggle \n{ex}", LogLevel.Error);
+                ModEntry.Log($"Failed to Patch_HoverText (draw) \n{ex}", LogLevel.Error);
             }
         }
         else

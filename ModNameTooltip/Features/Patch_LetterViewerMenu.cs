@@ -15,10 +15,15 @@ public static class Patch_LetterViewerMenu
         typeof(LetterViewerMenu),
         nameof(LetterViewerMenu.draw)
     );
-    private static readonly HarmonyMethod letterViewerMenuDrawTranspiler = new(
-        typeof(Patch_LetterViewerMenu),
-        nameof(LetterViewerMenu_draw_Transpiler)
+    private static HarmonyMethod LetterViewerMenuDrawTranspiler =>
+        new(typeof(Patch_LetterViewerMenu), nameof(LetterViewerMenu_draw_Transpiler));
+
+    private static readonly MethodInfo collectionsPageHover = AccessTools.DeclaredMethod(
+        typeof(CollectionsPage),
+        nameof(CollectionsPage.performHoverAction)
     );
+    private static HarmonyMethod CollectionsPageHoverTranspiler =>
+        new(typeof(Patch_LetterViewerMenu), nameof(CollectionsPage_performHoverAction_Transpiler));
 
     public static void Toggle()
     {
@@ -26,17 +31,30 @@ public static class Patch_LetterViewerMenu
         {
             try
             {
-                ModEntry.harmony.Patch(original: letterViewerMenuDraw, transpiler: letterViewerMenuDrawTranspiler);
+                ModEntry.harmony.Patch(original: letterViewerMenuDraw, transpiler: LetterViewerMenuDrawTranspiler);
             }
             catch (Exception ex)
             {
-                ModEntry.Log($"Failed to Patch_LetterViewerMenu.Toggle \n{ex}", LogLevel.Error);
+                ModEntry.Log($"Failed to Patch_LetterViewerMenu (draw) \n{ex}", LogLevel.Error);
+            }
+            try
+            {
+                ModEntry.harmony.Patch(original: collectionsPageHover, transpiler: CollectionsPageHoverTranspiler);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Log($"Failed to Patch_LetterViewerMenu (hover) \n{ex}", LogLevel.Error);
             }
         }
         else
         {
             ModEntry.harmony.Unpatch(
                 original: letterViewerMenuDraw,
+                HarmonyPatchType.Transpiler,
+                harmonyID: ModEntry.ModId
+            );
+            ModEntry.harmony.Unpatch(
+                original: collectionsPageHover,
                 HarmonyPatchType.Transpiler,
                 harmonyID: ModEntry.ModId
             );
@@ -79,6 +97,89 @@ public static class Patch_LetterViewerMenu
             ModEntry.Log($"Failed in LetterViewerMenu_draw_Transpiler\n{ex}", LogLevel.Error);
             return instructions;
         }
+    }
+
+    private static IEnumerable<CodeInstruction> CollectionsPage_performHoverAction_Transpiler(
+        IEnumerable<CodeInstruction> instructions,
+        ILGenerator generator
+    )
+    {
+        try
+        {
+            CodeMatcher matcher = new(instructions, generator);
+            // IL_012a: ldloc.s 4
+            // IL_012c: ldfld string StardewValley.Menus.ClickableComponent::name
+            // IL_0131: ldloc.s 4
+            // IL_0133: ldfld string StardewValley.Menus.ClickableComponent::name
+            matcher
+                .MatchStartForward([
+                    new(inst => inst.IsLdloc()),
+                    new(
+                        OpCodes.Ldfld,
+                        AccessTools.DeclaredField(typeof(ClickableComponent), nameof(ClickableComponent.name))
+                    ),
+                    new(inst => inst.IsLdloc()),
+                    new(
+                        OpCodes.Ldfld,
+                        AccessTools.DeclaredField(typeof(ClickableComponent), nameof(ClickableComponent.name))
+                    ),
+                ])
+                .ThrowIfNotMatch("Failed to match 'item.name.<...>(item.name.'");
+
+            CodeInstruction ldloc = matcher.Instruction.Clone();
+
+            // IL_0156: ldsfld class [MonoGame.Framework]Microsoft.Xna.Framework.Graphics.SpriteFont StardewValley.Game1::smallFont
+            // IL_015b: ldc.i4 256
+            // IL_0160: call string StardewValley.Game1::parseText(string, class [MonoGame.Framework]Microsoft.Xna.Framework.Graphics.SpriteFont, int32)
+            // IL_0165: stfld string StardewValley.Menus.CollectionsPage::hoverText
+            matcher
+                .MatchEndForward([
+                    new(OpCodes.Ldsfld, AccessTools.DeclaredField(typeof(Game1), nameof(Game1.smallFont))),
+                    new(OpCodes.Ldc_I4, 256),
+                    new(
+                        OpCodes.Call,
+                        AccessTools.DeclaredMethod(
+                            typeof(Game1),
+                            nameof(Game1.parseText),
+                            [typeof(string), typeof(SpriteFont), typeof(int)]
+                        )
+                    ),
+                    new(OpCodes.Stfld, AccessTools.DeclaredField(typeof(CollectionsPage), "hoverText")),
+                ])
+                .ThrowIfNotMatch("Failed to match 'hoverText = Game1.parseText('")
+                .Insert([
+                    ldloc,
+                    new(
+                        OpCodes.Call,
+                        AccessTools.DeclaredMethod(typeof(Patch_LetterViewerMenu), nameof(HoverTextAddModName))
+                    ),
+                ]);
+
+            for (int i = -10; i < 10; ++i)
+            {
+                Console.WriteLine(matcher.InstructionAt(i));
+            }
+
+            return matcher.Instructions();
+        }
+        catch (Exception ex)
+        {
+            ModEntry.Log($"Failed in CollectionsPage_performHoverAction_Transpiler\n{ex}", LogLevel.Error);
+            return instructions;
+        }
+    }
+
+    private static string HoverTextAddModName(string hoverText, ClickableTextureComponent item)
+    {
+        string mailId = ArgUtility.SplitBySpaceAndGet(item.name, 0);
+        if (
+            !string.IsNullOrEmpty(mailId)
+            && ModEntry.modNameAPI.TryGetModName_FromMailId(mailId, out IModNameInfo? modNameInfo)
+        )
+        {
+            return string.Concat(hoverText, "\n----\n", modNameInfo.ModName);
+        }
+        return hoverText;
     }
 
     private static void DrawModName(LetterViewerMenu letterViewerMenu, SpriteBatch sb)

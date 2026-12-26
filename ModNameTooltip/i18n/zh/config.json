@@ -6,7 +6,7 @@
   "config.Toggle_Tooltip.name": "物品提示切换键",
   "config.Toggle_Tooltip.desc": "切换物品提示的快捷键",
   "config.Enable_Mail.name": "启用：信件",
-  "config.Enable_Mail.desc": "启用信件的模组名",
+  "config.Enable_Mail.desc": "启用信件的模组名（包括信件和收集页）",
   "config.Enable_HUD.name": "启用：HUD",
   "config.Enable_HUD.desc": "启用此模组提供的HUD，用于显示光标下对象的模组名",
   "config.Toggle_HUD.name": "HUD切换键",
