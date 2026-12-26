@@ -11,6 +11,7 @@ public sealed class ModConfig
 {
     public bool Enable_Tooltip { get; set; } = true;
     public KeybindList Toggle_Tooltip = new();
+    public bool Enable_Mail { get; set; } = true;
     public bool Enable_HUD { get; set; } = true;
     public KeybindList Toggle_HUD = new();
     public KeybindList HoldToShow_HUD = new();
@@ -83,6 +84,13 @@ public sealed class ModConfig
             (value) => Toggle_Tooltip = value,
             I18n.Config_ToggleTooltip_Name,
             I18n.Config_ToggleTooltip_Desc
+        );
+        gmcm.AddBoolOption(
+            mod,
+            () => Enable_Mail,
+            SetEnable_Mail,
+            I18n.Config_EnableMail_Name,
+            I18n.Config_EnableMail_Desc
         );
         gmcm.AddBoolOption(
             mod,
@@ -197,6 +205,15 @@ public sealed class ModConfig
         {
             Enable_Tooltip = value;
             Patch_HoverText.Toggle();
+        }
+    }
+
+    internal void SetEnable_Mail(bool value)
+    {
+        if (Enable_Mail != value)
+        {
+            Enable_Mail = value;
+            Patch_LetterViewerMenu.Toggle();
         }
     }
 

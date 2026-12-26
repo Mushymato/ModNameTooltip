@@ -5,6 +5,8 @@
   "config.Enable_Tooltip.desc": "Показывать название мода во всплывающих подсказках предметов.",
   "config.Toggle_Tooltip.name": "Клавиша переключения подсказок",
   "config.Toggle_Tooltip.desc": "Клавиша для включения/отключения отображения названий модов в подсказках предметов.",
+  "config.Enable_Mail.name": "Включить: Письма",
+  "config.Enable_Mail.desc": "Enable mod names on mail menu.",
   "config.Enable_HUD.name": "Включить: HUD",
   "config.Enable_HUD.desc": "Включить HUD, отображающий имя субъекта и название его мода для объектов под курсором (NPC, животные, растения, предметы и т.д.).",
   "config.Toggle_HUD.name": "Клавиша переключения HUD",

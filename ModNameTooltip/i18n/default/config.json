@@ -5,6 +5,8 @@
   "config.Enable_Tooltip.desc": "Enable mod names on item tooltips.",
   "config.Toggle_Tooltip.name": "Toggle Tooltip Key",
   "config.Toggle_Tooltip.desc": "Keybinding to toggle on/off mod names on item tooltips.",
+  "config.Enable_Mail.name": "Enable: Mail",
+  "config.Enable_Mail.desc": "Enable mod names on mail menu.",
   "config.Enable_HUD.name": "Enable: HUD",
   "config.Enable_HUD.desc": "Enable a mod name HUD for subjects under your cursor.",
   "config.Toggle_HUD.name": "Toggle HUD Key",

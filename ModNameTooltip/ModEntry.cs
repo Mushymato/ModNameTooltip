@@ -54,6 +54,7 @@ public sealed class ModEntry : Mod
     internal static ITraceContext fruitTreeTraceCtx = null!;
     internal static ITraceContext buildingsTraceCtx = null!;
     internal static ITraceContext locationsTraceCtx = null!;
+    internal static ITraceContext mailTraceCtx = null!;
 
     internal static readonly ModNameAPI modNameAPI = new();
     internal static readonly PerScreen<Draw_CursorHUD> drawCursorHUD = new(() => new(Context.ScreenId));
@@ -104,11 +105,13 @@ public sealed class ModEntry : Mod
         fruitTreeTraceCtx = AddTraceCtx<FruitTreeData>("Data/FruitTrees");
         buildingsTraceCtx = AddTraceCtx<BuildingData>("Data/Buildings");
         locationsTraceCtx = AddTraceCtx<LocationData>("Data/Locations");
+        mailTraceCtx = AddTraceCtx<string>("Data/mail");
 
         help.ConsoleCommands.Add("mnt-print", "Print currently traced mod names", ConsoleDebugPrint);
         help.ConsoleCommands.Add("mnt-perf", "Test performance on tracing of events", ConsoleTestPerf);
 
         Patch_HoverText.Toggle();
+        Patch_LetterViewerMenu.Toggle();
         Patch_BetterCrafting.Apply();
     }
 
@@ -248,6 +251,8 @@ public sealed class ModEntry : Mod
 
     private void OnCursorMoved(object? sender, CursorMovedEventArgs e)
     {
+        if (!Context.IsWorldReady || Game1.activeClickableMenu is not null || !config.Enable_HUD)
+            return;
         drawCursorHUD.Value.CheckTileOrCursor(e.NewPosition.AbsolutePixels, e.NewPosition.Tile);
     }
 
@@ -270,11 +275,15 @@ public sealed class ModEntry : Mod
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {
         ModNameInfo.MaybeUpdateMenuColor();
+        if (!Context.IsWorldReady || !config.Enable_HUD)
+            return;
         drawCursorHUD.Value.OnUpdateTicked(e);
     }
 
     private void OnRenderedHud(object? sender, RenderedHudEventArgs e)
     {
+        if (!Context.IsWorldReady || !config.Enable_HUD || Game1.activeClickableMenu is not null)
+            return;
         drawCursorHUD.Value.OnRenderedHud(e);
     }
 

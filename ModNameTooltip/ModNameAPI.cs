@@ -188,6 +188,12 @@ public sealed class ModNameAPI : IModNameAPI
     }
 
     // <inheritdoc/>
+    public bool TryGetModName_FromMailId(string mailId, [NotNullWhen(true)] out IModNameInfo? modName)
+    {
+        return TryGetModNameFromCtx(ModEntry.mailTraceCtx, mailId, out modName);
+    }
+
+    // <inheritdoc/>
     public bool TryGetModName_FromAssetAndId(
         IAssetName assetName,
         string assetId,
